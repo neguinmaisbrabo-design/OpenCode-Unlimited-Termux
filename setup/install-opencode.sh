@@ -357,6 +357,8 @@ ${B}Selesai.${R}
     export OPENAI_API_KEY="sk-..."
   Lalu jalankan lagi: $BIN
 
+  Helper   : this installer installs only the OpenCode binary.
+             Full setup: https://github.com/neguinmaisbrabo-design/OpenCode-Unlimited-Termux#quick-start
   Hapus    : bash $(basename "$0") --uninstall
   Upstream : https://github.com/guysoft/opencode-termux
 EOF
