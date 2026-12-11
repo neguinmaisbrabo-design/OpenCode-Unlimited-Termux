@@ -68,13 +68,14 @@ command -v opencode  && opencode --version
 command -v opencode2 && opencode2 --version
 ```
 
-If v2 is missing, install it on native Termux (aarch64, no root) — `setup.sh` asks which version when neither exists:
+To install or update v2, close any running OpenCode sessions and run this from
+this repo's checkout in native Termux (aarch64, no root):
 
 ```bash
-bash /sdcard/opencode-install/install-opencode.sh --v2
+bash setup/install-opencode.sh --v2
 ```
 
-That script comes from [guysoft/opencode-termux](https://github.com/guysoft/opencode-termux). It pulls the `opencode2-*-android-aarch64.zip` release asset and installs:
+The installer downloads the newest v2 ZIP from [guysoft/opencode-termux](https://github.com/guysoft/opencode-termux), including prereleases. Its fallback is `v1.0.3-rc3`, which includes the OpenTUI fix for the [repaint crash](https://github.com/guysoft/opencode-termux/issues/46). The ZIP installs:
 
 ```
 $PREFIX/bin/opencode2
@@ -82,14 +83,7 @@ $PREFIX/libexec/opencode2/opencode2.bin
 $PREFIX/libexec/opencode2/libopentui.so
 ```
 
-v1 and v2 install side by side — nothing is overwritten. The installer refuses proot/chroot and non-aarch64.
-
-If the sdcard copy is gone, grab `install-opencode.sh` from that repo, then:
-
-```bash
-pkg install curl unzip ripgrep
-bash install-opencode.sh --v2
-```
+v1 and v2 install side by side. The installer refuses proot/chroot and non-aarch64.
 
 Verify before touching `ocu`:
 

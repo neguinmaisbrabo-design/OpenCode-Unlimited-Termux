@@ -134,24 +134,20 @@ resolve_release() {
   printf '%s\n%s\n' "$tag" "$url"
 }
 
-# v2 tidak ada di "latest release" (latest malah nunjuk ke v0.2.1 / OpenCode 1.x),
-# jadi kita scan daftar release dan ambil asset opencode2 terbaru.
+# GitHub's latest stable release may omit v2 prereleases with important fixes.
 resolve_release_v2() {
-  local json urls url tag
+  local json url tag
   json="$(curl -fsSL --connect-timeout 20 -H 'Accept: application/vnd.github+json' \
           "https://api.github.com/repos/$REPO/releases?per_page=30" 2>/dev/null || true)"
 
-  urls="$(printf '%s' "$json" | tr ',' '\n' | grep '"browser_download_url"' \
-          | grep -oE 'https://[^"]*opencode2-[^"]*android-aarch64\.zip' || true)"
-
-  # utamakan rilis stabil (tanpa -rc), fallback ke rc terbaru
-  url="$(printf '%s\n' "$urls" | grep -v -- '-rc' | head -1 || true)"
-  [ -n "$url" ] || url="$(printf '%s\n' "$urls" | head -1 || true)"
+  url="$(printf '%s' "$json" | tr ',' '\n' | grep '"browser_download_url"' \
+          | grep -oE 'https://[^"]*opencode2-[^"]*android-aarch64\.zip' | head -1 || true)"
 
   if [ -z "$url" ]; then
-    warn "API release tidak tersedia, pakai rilis v2 terakhir yang diketahui (v1.0.3)."
-    tag="v1.0.3"
-    url="https://github.com/$REPO/releases/download/$tag/opencode2-1.0.3-android-aarch64.zip"
+    # rc3 includes the OpenTUI bounds check for the repaint crash (upstream #46).
+    tag="v1.0.3-rc3"
+    warn "API release tidak tersedia, pakai rilis v2 $tag." >&2
+    url="https://github.com/$REPO/releases/download/$tag/opencode2-1.0.3rc3-android-aarch64.zip"
   else
     tag="$(printf '%s' "$url" | sed -E 's|.*/download/([^/]+)/.*|\1|')"
   fi
@@ -261,15 +257,16 @@ EOF
 # ============================================================
 #  INSTALL v2 (standalone zip, layout libexec/opencode2)
 # ============================================================
-install_v2() {
+install_v2() (
   local tag url work wrapper main so resolved
+
+  install_pkg unzip unzip
+  install_pkg curl curl
+
   resolved="$(resolve_release_v2)"
   tag="$(printf '%s' "$resolved" | sed -n '1p')"
   url="$(printf '%s' "$resolved" | sed -n '2p')"
   ok "Release v2: $tag"
-
-  install_pkg unzip unzip
-  install_pkg curl curl
 
   work="$(mktemp -d "$TMPBASE/opencode2.XXXXXX")"
   trap 'rm -rf "$work"' EXIT
@@ -283,6 +280,7 @@ install_v2() {
   wrapper="$(find "$work/pkg" -maxdepth 3 -type f -name opencode2 | head -1)"
   main="$(find "$work/pkg" -maxdepth 3 -type f -name opencode2.bin | head -1)"
   [ -n "$main" ] || die "opencode2.bin tidak ada di dalam zip — format asset berubah."
+  [ -s "$(dirname "$main")/libopentui.so" ] || die "libopentui.so tidak ada di samping opencode2.bin."
 
   mkdir -p "$PREFIX/libexec/opencode2" "$PREFIX/bin"
 
@@ -320,7 +318,7 @@ EOF
   install_pkg ripgrep rg
 
   ok "Terpasang: $PREFIX/bin/opencode2"
-}
+)
 
 # ============================================================
 #  MAIN
