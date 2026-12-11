@@ -20,13 +20,13 @@ This tool checks whether that limit is still biting, gives you a fresh project i
 Native Termux (aarch64), one command:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/alfamanz/OpenCode-Unlimited-Termux/main/setup.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/neguinmaisbrabo-design/OpenCode-Unlimited-Termux/main/setup.sh)
 ```
 
-It clones the repo to `~/.local/share/ocu-src`, then:
+It clones the repo to `~/.local/share/ocu-src-neguinmaisbrabo`, then:
 
-1. checks `opencode --version` — if v1 exists, it goes straight to `ocu install`
-2. otherwise checks `opencode2 --version` — if v2 exists, same
+1. checks `opencode2 --version` — if v2 exists, it goes straight to `ocu install`
+2. otherwise checks `opencode --version` — if v1 exists, same
 3. if neither exists, asks whether to install **v1 (stable)** or **v2 (preview)**
 
 The `ocu` plugin only loads in `opencode2` (v2), so pick 2 if you want the header rewrite. v1 still gets the CLI, just without the plugin.
@@ -85,7 +85,7 @@ $PREFIX/libexec/opencode2/libopentui.so
 
 v1 and v2 install side by side. The installer refuses proot/chroot and non-aarch64.
 
-Verify before touching `ocu`:
+The standalone binary installer does not install `ocu`. If you already ran it, use the Quick start command above to install the helper without reinstalling the OpenCode binary, or run the following from a local checkout:
 
 ```bash
 opencode2 --version
@@ -97,7 +97,7 @@ bash ocu install
 ## Install
 
 ```bash
-git clone https://github.com/alfamanz/OpenCode-Unlimited-Termux.git
+git clone https://github.com/neguinmaisbrabo-design/OpenCode-Unlimited-Termux.git
 cd OpenCode-Unlimited-Termux
 bash ocu install
 ```
